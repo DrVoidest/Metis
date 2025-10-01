@@ -232,7 +232,7 @@ fn main() {
     let keycodesfile = fs::read_to_string(&file_path[1])
         .expect("No File has been passed");
 
-    let print_mode = "normal";
+    let print_mode = "pretty";
     for line in keycodesfile.lines() {
        
         let keycode_array = hex_to_bytes(line).unwrap();
@@ -245,17 +245,27 @@ fn main() {
                 if print_mode == "normal" {
                     let key_press = upper_hashmap.get(&keycode_str).unwrap().to_string();
                     print!("{}", key_press);
-                }
+                } else if print_mode == "pretty"{
+                    let mut key_press = upper_hashmap.get(&keycode_str).unwrap().to_string();
+                    if key_press == "[Space]" { key_press = " ".to_string();}
+                    if key_press == "[Enter]" { key_press = "\n".to_string();}
+                    print!("{}", key_press);
+                } 
                 
                 
             } else if modifier_key == 0 {
                 if print_mode == "normal" {
                     let key_press = lower_hashmap.get(&keycode_str).unwrap().to_string();
                     print!("{}", key_press);
+                } else if print_mode == "pretty"{
+                    let mut key_press = lower_hashmap.get(&keycode_str).unwrap().to_string();
+                    if key_press == "[Space]" { key_press = " ".to_string();}
+                    if key_press == "[Enter]" { key_press = "\n".to_string();}
+                    print!("{}", key_press);
                 }
                 
             } else {
-                println!("Unknown key motifyer: {}", modifier_key)
+                println!("Unknown modifier key: {}", modifier_key)
             }
           
         }
