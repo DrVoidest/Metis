@@ -220,19 +220,50 @@ fn hex_to_bytes(input_string: &str) -> Result<Vec<u8>, std::num::ParseIntError> 
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
 struct Args {
-    /// Makes the output pretty
+    // Makes the output pretty
     #[arg(short, long)]
     pretty_text: bool,
 
-    /// The path to the hex file
+    // input a file containing hex codes instead of a pcap file
+    #[arg(short='x', long)]
+    hex_input: bool,
+
+    // The path to the pcap file
     path: std::path::PathBuf,
 }
 
 fn main() {
     let args = Args::parse();
-   
-    let keycodesfile = fs::read_to_string(args.path)
-        .expect("No file has been passed.");
+
+    let keycodes: String = if args.hex_input == true {
+        fs::read_to_string(args.path)
+        .expect("No file has been passed.")
+    } else {
+        let mut keycodes_string = String::new();
+        let builder = rtshark::RTSharkBuilder::builder()
+        
+        .input_path(args.path.to_str().unwrap())
+        .metadata_whitelist("usb.capdata");
+      
+
+        let mut rtshark = match builder.spawn() {
+            Err(err) =>  { eprintln!("Error running tshark: {err}"); return }
+            Ok(rtshark) => rtshark,
+        };
+
+        while let Some(packet) = rtshark.read().unwrap_or_else(|e| {
+            eprintln!("Error parsing TShark output: {e}");
+            None
+        }) {
+            for layer in packet {
+                for metadata in layer {
+                    let formated_str = format!("{}{}", metadata.value(), "\n").to_string(); 
+                    keycodes_string.push_str(&formated_str);
+                }
+            }
+        }
+        keycodes_string
+    };
 
     let upper_hashmap: HashMap<String, &'static str> = UPPER_CASE_KEYS
         .iter()
@@ -247,7 +278,7 @@ fn main() {
     let print_mode: &'static str = if args.pretty_text == true { "pretty" } else { "normal" };
 
   
-    for line in keycodesfile.lines() {
+    for line in keycodes.lines() {
        
         let keycode_array = hex_to_bytes(line).unwrap();
         let pressed_key: u8 = keycode_array[2];
