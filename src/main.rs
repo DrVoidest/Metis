@@ -219,18 +219,20 @@ fn hex_to_bytes(input_string: &str) -> Result<Vec<u8>, std::num::ParseIntError> 
 fn main() {
     let file_path: Vec<String> = env::args().collect();
 
-    let UpperMap: HashMap<String, &'static str> = UPPER_CASE_KEYS
+    let upper_hashmap: HashMap<String, &'static str> = UPPER_CASE_KEYS
         .iter()
         .map(|(key, value)| (key.to_string(), *value))
         .collect();
 
-    let LowerMap: HashMap<String, &'static str> = LOWER_CASE_KEYS
+    let lower_hashmap: HashMap<String, &'static str> = LOWER_CASE_KEYS
         .iter()
         .map(|(key, value)| (key.to_string(), *value))
         .collect();
 
     let keycodesfile = fs::read_to_string(&file_path[1])
         .expect("No File has been passed");
+
+    let print_mode = "normal";
     for line in keycodesfile.lines() {
        
         let keycode_array = hex_to_bytes(line).unwrap();
@@ -238,12 +240,20 @@ fn main() {
         let modifier_key: u8 = keycode_array[0];
         if pressed_key > 3 && pressed_key < 100 {
             let keycode_str: String = pressed_key.to_string();
-            println!("Keycode str: {}", keycode_str);
             
             if modifier_key == 2 {
-                println!("{:?}", UpperMap.get(&keycode_str));
+                if print_mode == "normal" {
+                    let key_press = upper_hashmap.get(&keycode_str).unwrap().to_string();
+                    print!("{}", key_press);
+                }
+                
+                
             } else if modifier_key == 0 {
-                println!("{:?}", LowerMap.get(&keycode_str));
+                if print_mode == "normal" {
+                    let key_press = lower_hashmap.get(&keycode_str).unwrap().to_string();
+                    print!("{}", key_press);
+                }
+                
             } else {
                 println!("Unknown key motifyer: {}", modifier_key)
             }
