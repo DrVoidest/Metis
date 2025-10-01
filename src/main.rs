@@ -1,8 +1,8 @@
 // Used for convert usb inputs from a pcap into the text
 use std::fs;
-use std::env;
 use core::str;
 use std::collections::HashMap;
+use clap::Parser;
 
 const LOWER_CASE_KEYS: [(&'static str, &'static str); 96] = [
     ("4", "a"),
@@ -216,8 +216,23 @@ fn hex_to_bytes(input_string: &str) -> Result<Vec<u8>, std::num::ParseIntError> 
     .collect() 
 
 }
+
+#[derive(Parser, Debug)]
+#[command(version, about, long_about = None)]
+struct Args {
+    /// Makes the output pretty
+    #[arg(short, long)]
+    pretty_text: bool,
+
+    /// The path to the hex file
+    path: std::path::PathBuf,
+}
+
 fn main() {
-    let file_path: Vec<String> = env::args().collect();
+    let args = Args::parse();
+   
+    let keycodesfile = fs::read_to_string(args.path)
+        .expect("No file has been passed.");
 
     let upper_hashmap: HashMap<String, &'static str> = UPPER_CASE_KEYS
         .iter()
@@ -229,10 +244,9 @@ fn main() {
         .map(|(key, value)| (key.to_string(), *value))
         .collect();
 
-    let keycodesfile = fs::read_to_string(&file_path[1])
-        .expect("No File has been passed");
+    let print_mode: &'static str = if args.pretty_text == true { "pretty" } else { "normal" };
 
-    let print_mode = "pretty";
+  
     for line in keycodesfile.lines() {
        
         let keycode_array = hex_to_bytes(line).unwrap();
