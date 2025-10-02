@@ -14,8 +14,8 @@
       });
   in {
     overlays = {
-      watt = final: _: {
-        watt = final.callPackage ./nix/package.nix {};
+      metis = final: _: {
+        metis = final.callPackage ./nix/package.nix {};
       };
       default = self.overlays.metis;
     };
